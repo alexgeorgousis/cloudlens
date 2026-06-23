@@ -15,11 +15,12 @@ require (
 )
 
 require (
-	cloud.google.com/go/resourcemanager v1.9.1
+	cloud.google.com/go/compute v1.23.1
 	cloud.google.com/go/storage v1.33.0
 	github.com/Masterminds/semver v1.5.0
 	github.com/adrg/xdg v0.4.0
 	github.com/atotto/clipboard v0.1.4
+	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.23.0
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.30.1
 	github.com/charmbracelet/glamour v0.6.0
 	github.com/cheggaaa/pb/v3 v3.1.2
@@ -33,10 +34,8 @@ require (
 require (
 	aead.dev/minisign v0.2.0 // indirect
 	cloud.google.com/go v0.110.4 // indirect
-	cloud.google.com/go/compute v1.23.1 // indirect
 	cloud.google.com/go/compute/metadata v0.2.3 // indirect
 	cloud.google.com/go/iam v1.1.0 // indirect
-	cloud.google.com/go/longrunning v0.5.1 // indirect
 	github.com/ProtonMail/go-crypto v0.0.0-20230217124315-7d5c6f04bbb8 // indirect
 	github.com/VividCortex/ewma v1.2.0 // indirect
 	github.com/alecthomas/chroma v0.10.0 // indirect

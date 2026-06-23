@@ -23,6 +23,16 @@ func (l *Lambda) bindKeys(aa ui.KeyActions) {
 		ui.KeyShiftA:    ui.NewKeyAction("Sort Function-Arn", l.GetTable().SortColCmd("Function-Arn", true), true),
 		ui.KeyShiftS:    ui.NewKeyAction("Sort Code-Size", l.GetTable().SortColCmd("Code-Size", true), true),
 		ui.KeyShiftM:    ui.NewKeyAction("Sort Last-Modified", l.GetTable().SortColCmd("Last-Modified", true), true),
+		ui.KeyL:         ui.NewKeyAction("View Logs", l.logsCmd, true),
 		tcell.KeyEscape: ui.NewKeyAction("Back", l.App().PrevCmd, false),
 	})
+}
+
+func (l *Lambda) logsCmd(evt *tcell.EventKey) *tcell.EventKey {
+	fnName := l.GetTable().GetSelectedItem()
+	if fnName == "" {
+		return nil
+	}
+	l.App().inject(NewLambdaLogs(l.App(), fnName))
+	return nil
 }
