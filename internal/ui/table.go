@@ -21,6 +21,7 @@ type Table struct {
 	actions KeyActions
 	wide    bool
 	toast   bool
+	filter  string
 }
 
 // NewTable returns a new table view.
@@ -69,6 +70,30 @@ func (t *Table) ToggleWide() {
 	t.Refresh()
 }
 
+// SetFilter sets the row filter and refreshes the view.
+func (t *Table) SetFilter(s string) {
+	t.filter = s
+}
+
+// GetFilter returns the current row filter.
+func (t *Table) GetFilter() string {
+	return t.filter
+}
+
+// matchesFilter reports whether any field contains the current filter (case-insensitive).
+func (t *Table) matchesFilter(ff render.Fields) bool {
+	if t.filter == "" {
+		return true
+	}
+	q := strings.ToLower(t.filter)
+	for _, f := range ff {
+		if strings.Contains(strings.ToLower(f), q) {
+			return true
+		}
+	}
+	return false
+}
+
 // Actions returns active menu bindings.
 func (t *Table) Actions() KeyActions {
 	return t.actions
@@ -105,9 +130,14 @@ func (t *Table) doUpdate(data *render.TableData) {
 		t.sortCol.asc,
 	)
 
-	for row, re := range custData.RowEvents {
+	row := 0
+	for _, re := range custData.RowEvents {
+		if !t.matchesFilter(re.Row.Fields) {
+			continue
+		}
 		idx, _ := data.RowEvents.FindIndex(re.Row.ID)
 		t.buildRow(row+1, re, data.RowEvents[idx], custData.Header)
+		row++
 	}
 	t.updateSelection(true)
 }
@@ -178,6 +208,9 @@ func (t *Table) Refresh() {
 // UpdateTitle refreshes the table title.
 func (t *Table) UpdateTitle() {
 	title := strings.Join([]string{" ", strings.ToUpper(t.Resource()), " "}, "")
+	if t.filter != "" {
+		title += fmt.Sprintf("[orange::b]/%s[aqua::b] ", t.filter)
+	}
 	t.SetTitle(fmt.Sprintf("[aqua::b]%s", title))
 }
 

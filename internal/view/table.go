@@ -14,6 +14,7 @@ import (
 	"github.com/atotto/clipboard"
 	"github.com/gdamore/tcell/v2"
 	"github.com/one2nc/cloudlens/internal"
+	"github.com/one2nc/cloudlens/internal/model"
 	"github.com/one2nc/cloudlens/internal/ui"
 	"github.com/rs/zerolog/log"
 )
@@ -29,6 +30,7 @@ type Table struct {
 	app        *App
 	enterFn    EnterFunc
 	bindKeysFn []BindKeysFunc
+	cmdBuff    *model.FishBuff
 }
 
 // NewTable returns a new viewer.
@@ -46,6 +48,9 @@ func (t *Table) Init(ctx context.Context) (err error) {
 	}
 
 	t.Table.Init(ctx)
+	t.cmdBuff = model.NewFishBuff('/', model.FilterBuffer)
+	t.cmdBuff.AddListener(t)
+	t.cmdBuff.AddListener(t.app.App)
 	t.SetInputCapture(t.keyboard)
 	t.bindKeys()
 	t.GetModel().SetRefreshRate(DefaultRefreshRate)
@@ -89,8 +94,39 @@ func (t *Table) bindKeys() {
 		tcell.KeyCtrlW: ui.NewKeyAction("Toggle Wide", t.toggleWideCmd, false),
 		ui.KeyHelp:     ui.NewKeyAction("Help", t.App().helpCmd, true),
 		ui.KeyZ:        ui.NewKeyAction("CSV", t.importAsCSV, true),
+		ui.KeySlash:    ui.NewKeyAction("Filter", t.activateFilterCmd, true),
 	})
 }
+
+// activateFilterCmd opens the filter prompt for the current table.
+func (t *Table) activateFilterCmd(evt *tcell.EventKey) *tcell.EventKey {
+	if t.App().InCmdMode() {
+		return evt
+	}
+	t.App().ResetPrompt(t.cmdBuff)
+	return nil
+}
+
+// applyFilter sets the row filter and redraws the table.
+func (t *Table) applyFilter(text string) {
+	t.SetFilter(text)
+	t.App().QueueUpdateDraw(func() {
+		t.Refresh()
+	})
+}
+
+// BufferChanged indicates the filter buffer changed.
+func (t *Table) BufferChanged(text, _ string) {
+	t.applyFilter(text)
+}
+
+// BufferCompleted indicates the filter buffer input was accepted.
+func (t *Table) BufferCompleted(text, _ string) {
+	t.applyFilter(text)
+}
+
+// BufferActive indicates the filter buffer activity changed.
+func (t *Table) BufferActive(_ bool, _ model.BufferKind) {}
 
 // Name returns the table name.
 func (t *Table) Name() string { return t.Table.Resource() }
